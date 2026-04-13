@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado — Ciências Sociais</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --bg:       #0c0c10;
+  --surface:  #13131a;
+  --card:     #1a1a24;
+  --border:   #26263a;
+  --accent:   #c9a84c;
+  --accent2:  #e05c3a;
+  --purple:   #8b7cf6;
+  --green:    #4caf7d;
+  --red:      #e05c3a;
+  --text:     #ece9e0;
+  --muted:    #6b6880;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+  --serif:    'Fraunces', serif;
+  --r:        6px;
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+button { cursor: pointer; font-family: inherit; }
+textarea, input { font-family: inherit; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(12,12,16,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 28px;
+  height: 54px;
+  gap: 0;
+}
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-right: 32px;
+}
+.nav-logo em { color: var(--accent); font-style: italic; }
+.nav-tabs { display: flex; gap: 2px; flex: 1; }
+.nav-tab {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--r);
+  transition: background .15s, color .15s;
+  position: relative;
+}
+.nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.nav-tab.active { color: var(--accent); background: rgba(201,168,76,0.1); }
+.nav-tab .badge {
+  position: absolute; top: 2px; right: 4px;
+  background: var(--accent2);
+  color: #fff;
+  font-size: 8px;
+  border-radius: 8px;
+  padding: 1px 5px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ============================================================
+   ── VIEW: SIMULADO ──
+   ============================================================ */
+.sim-hero {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 52px 24px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.sim-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(201,168,76,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+.sim-hero-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.sim-hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 6vw, 60px);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 12px;
+}
+.sim-hero h1 em { color: var(--accent); font-style: italic; }
+.sim-hero p { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.hero-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.chip {
+  font-family: var(--mono); font-size: 10px;
+  padding: 4px 12px; border-radius: 20px;
+  border: 1px solid var(--border); color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.chip.hi { border-color: var(--accent); color: var(--accent); }
+
+/* Progress */
+.prog-wrap { max-width: 780px; margin: 28px auto 0; padding: 0 20px; }
+.prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.prog-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.prog-track { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width .4s ease; }
+
+/* Question cards */
+.questions { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; display: flex; flex-direction: column; gap: 24px; }
+
+.qcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.qcard:focus-within { border-color: rgba(201,168,76,0.4); }
+
+.qcard-head {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.015);
+}
+.qnum {
+  font-family: var(--serif);
+  font-size: 26px; font-weight: 900;
+  color: var(--accent);
+  min-width: 36px; line-height: 1;
+}
+.qmeta-type {
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent2);
+}
+.qmeta-author { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+
+.qcard-body { padding: 20px; }
+.qtext { font-size: 15px; line-height: 1.65; margin-bottom: 16px; }
+
+/* Options */
+.opts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--border); border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.opt:hover { border-color: var(--accent); background: rgba(201,168,76,0.04); }
+.opt.sel { border-color: var(--accent); background: rgba(201,168,76,0.07); }
+.opt.ok  { border-color: var(--green) !important; background: rgba(76,175,125,0.1) !important; }
+.opt.no  { border-color: var(--red)   !important; background: rgba(224,92,58,0.1)  !important; }
+.opt.reveal { border-color: var(--green) !important; background: rgba(76,175,125,0.05) !important; }
+.opt-letter { font-family: var(--mono); font-size: 11px; color: var(--accent); min-width: 18px; margin-top: 1px; }
+.opt-text   { font-size: 14px; line-height: 1.5; }
+
+/* Textarea */
+.disc-ta {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text); font-size: 14px; line-height: 1.65;
+  padding: 14px; resize: vertical; min-height: 120px; outline: none;
+  transition: border-color .2s;
+}
+.disc-ta:focus { border-color: var(--accent); }
+
+.eval-btn {
+  margin-top: 10px;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 9px 18px; background: transparent;
+  border: 1px solid var(--accent); color: var(--accent);
+  border-radius: var(--r);
+  transition: background .15s, color .15s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.eval-btn:hover { background: var(--accent); color: #000; }
+.eval-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* Feedback */
+.fb-box {
+  margin-top: 14px; padding: 14px 16px;
+  border-radius: var(--r); border-left: 3px solid;
+  font-size: 13px; line-height: 1.65;
+  display: none;
+}
+.fb-box.show { display: block; }
+.fb-box.ok   { border-color: var(--green); background: rgba(76,175,125,0.07); }
+.fb-box.no   { border-color: var(--red);   background: rgba(224,92,58,0.07); }
+.fb-box.mid  { border-color: var(--accent); background: rgba(201,168,76,0.07); }
+.fb-title { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.fb-box.ok  .fb-title { color: var(--green); }
+.fb-box.no  .fb-title { color: var(--red); }
+.fb-box.mid .fb-title { color: var(--accent); }
+
+/* Mini chat por questão */
+.chat-wrap {
+  margin-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  padding-top: 12px;
+  display: none;
+}
+.chat-wrap.open { display: block; }
+.chat-log {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 10px; max-height: 320px;
+  overflow-y: auto; scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.chat-msg {
+  padding: 9px 12px; border-radius: var(--r);
+  font-size: 13px; line-height: 1.6; max-width: 95%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.chat-msg.user {
+  align-self: flex-end;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.25);
+  color: var(--text);
+}
+.chat-msg.ai {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.chat-msg.ai.thinking {
+  opacity: .5; font-style: italic;
+}
+.chat-input-row {
+  display: flex; gap: 8px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text); font-size: 13px; line-height: 1.5;
+  padding: 9px 12px; resize: none; outline: none;
+  min-height: 38px; max-height: 100px;
+  overflow-y: auto;
+  transition: border-color .15s;
+  font-family: var(--sans);
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-send-btn {
+  padding: 9px 14px;
+  background: var(--accent); color: #000;
+  border: none; border-radius: var(--r);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1px; font-weight: 600;
+  transition: opacity .15s; white-space: nowrap;
+  align-self: flex-end;
+}
+.chat-send-btn:hover { opacity: .85; }
+.chat-send-btn:disabled { opacity: .35; cursor: not-allowed; }
+.chat-toggle-btn {
+  margin-top: 10px;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 7px 14px; background: transparent;
+  border: 1px solid var(--purple); color: var(--purple);
+  border-radius: var(--r);
+  transition: background .15s, color .15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chat-toggle-btn:hover { background: var(--purple); color: #fff; }
+
+/* Submit area */
+.submit-area { max-width: 780px; margin: 0 auto; padding: 0 20px 80px; }
+.submit-btn {
+  width: 100%; padding: 18px;
+  background: var(--accent); color: #0c0c10;
+  font-family: var(--serif); font-size: 20px; font-weight: 900;
+  border: none; border-radius: var(--r);
+  transition: opacity .2s, transform .1s;
+  letter-spacing: -0.3px;
+}
+.submit-btn:hover { opacity: .87; }
+.submit-btn:active { transform: scale(.99); }
+
+/* ============================================================
+   ── VIEW: HISTÓRICO ──
+   ============================================================ */
+.hist-wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+.hist-header { margin-bottom: 32px; }
+.hist-header h2 { font-family: var(--serif); font-size: 36px; font-weight: 900; }
+.hist-header h2 em { color: var(--accent); font-style: italic; }
+.hist-header p { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+.hist-empty {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 80px 20px; gap: 14px; text-align: center;
+}
+.hist-empty .icon { font-size: 40px; opacity: .2; }
+.hist-empty p { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* Attempt card */
+.attempt-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; margin-bottom: 16px;
+  cursor: pointer; transition: border-color .2s;
+}
+.attempt-card:hover { border-color: var(--accent); }
+.attempt-card.expanded { border-color: rgba(201,168,76,.4); }
+.attempt-head {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center; gap: 16px;
+  padding: 16px 20px;
+}
+.attempt-date { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.attempt-title { font-family: var(--serif); font-size: 18px; font-weight: 700; margin-top: 2px; }
+.attempt-score-big {
+  font-family: var(--serif); font-size: 32px; font-weight: 900;
+  color: var(--accent); text-align: right; line-height: 1;
+}
+.attempt-score-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); text-align: right; letter-spacing: 1px; }
+.attempt-chevron { font-size: 12px; color: var(--muted); transition: transform .2s; }
+.attempt-card.expanded .attempt-chevron { transform: rotate(180deg); }
+
+.attempt-body { display: none; border-top: 1px solid var(--border); padding: 20px; }
+.attempt-card.expanded .attempt-body { display: block; }
+
+/* Stats row */
+.stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.stat-pill {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 20px; flex: 1; min-width: 100px;
+}
+.stat-num { font-family: var(--serif); font-size: 28px; font-weight: 900; line-height: 1; }
+.stat-num.g { color: var(--green); }
+.stat-num.r { color: var(--red); }
+.stat-num.a { color: var(--accent); }
+.stat-lbl { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+/* Per-question review */
+.review-section-title {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+}
+.review-items { display: flex; flex-direction: column; gap: 10px; }
+.review-item {
+  background: var(--surface); border-radius: var(--r);
+  border-left: 3px solid var(--border);
+  padding: 12px 14px;
+}
+.review-item.rit-ok  { border-color: var(--green); }
+.review-item.rit-no  { border-color: var(--red); }
+.review-item.rit-mid { border-color: var(--accent); }
+.review-item.rit-skip{ border-color: var(--border); opacity: .6; }
+.ri-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ri-qtext { font-size: 13px; line-height: 1.5; flex: 1; }
+.ri-badge {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+  padding: 3px 8px; border-radius: 4px; text-transform: uppercase; white-space: nowrap;
+}
+.ri-badge.ok   { background: rgba(76,175,125,.15);  color: var(--green); }
+.ri-badge.no   { background: rgba(224,92,58,.15);   color: var(--red); }
+.ri-badge.mid  { background: rgba(201,168,76,.15);  color: var(--accent); }
+.ri-badge.skip { background: rgba(107,104,128,.1);  color: var(--muted); }
+.ri-your-ans { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+.ri-fb { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.55; border-top: 1px solid var(--border); padding-top: 6px; }
+
+/* Retry btn */
+.retry-area { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.retry-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 10px 20px;
+  border-radius: var(--r); border: 1px solid var(--accent);
+  color: var(--accent); background: transparent;
+  transition: background .15s, color .15s;
+}
+.retry-btn:hover { background: var(--accent); color: #000; }
+.retry-wrongs-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 10px 20px;
+  border-radius: var(--r); border: 1px solid var(--accent2);
+  color: var(--accent2); background: transparent;
+  transition: background .15s, color .15s;
+}
+.retry-wrongs-btn:hover { background: var(--accent2); color: #fff; }
+
+/* ============================================================
+   ── VIEW: ADMIN ──
+   ============================================================ */
+.admin-wrap {
+  display: grid; grid-template-columns: 1fr 1fr;
+  height: calc(100vh - 54px); overflow: hidden;
+}
+.admin-panel { display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+.admin-panel:last-child { border-right: none; }
+.admin-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,.01);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.admin-head-title { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--purple); }
+.admin-head-sub   { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 2px; }
+.admin-body { flex: 1; overflow-y: auto; padding: 20px; }
+.admin-ta {
+  width: 100%; height: 100%;
+  background: transparent; border: none;
+  color: var(--text); font-size: 13.5px; line-height: 1.7;
+  resize: none; outline: none; min-height: 400px;
+}
+.admin-ta::placeholder { color: var(--muted); }
+.admin-footer {
+  padding: 12px 20px; border-top: 1px solid var(--border);
+  background: var(--surface); display: flex; gap: 8px; flex-shrink: 0;
+}
+.admin-gen-btn {
+  flex: 1; padding: 11px;
+  background: var(--purple); color: #fff;
+  border: none; border-radius: var(--r);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+  transition: opacity .15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.admin-gen-btn:hover { opacity: .85; }
+.admin-gen-btn:disabled { opacity: .35; cursor: not-allowed; }
+.admin-clear-btn {
+  padding: 11px 14px; background: transparent;
+  border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--muted); font-family: var(--mono); font-size: 10px;
+  transition: border-color .15s, color .15s;
+}
+.admin-clear-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.admin-apply-btn {
+  padding: 11px 18px; background: var(--accent); color: #000;
+  border: none; border-radius: var(--r);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+  transition: opacity .15s;
+}
+.admin-apply-btn:hover { opacity: .85; }
+
+/* Code output */
+.code-out {
+  width: 100%; height: 100%;
+  background: transparent; border: none;
+  color: #88d4ab;
+  font-family: var(--mono); font-size: 12px; line-height: 1.7;
+  resize: none; outline: none; min-height: 400px;
+  white-space: pre;
+}
+
+.admin-status {
+  display: none; align-items: center; gap: 8px;
+  padding: 8px 20px;
+  background: rgba(139,124,246,.06);
+  border-bottom: 1px solid rgba(139,124,246,.15);
+  font-family: var(--mono); font-size: 10px; color: var(--purple);
+  letter-spacing: 1px; flex-shrink: 0;
+}
+.admin-status.show { display: flex; }
+.admin-status-dot { width: 5px; height: 5px; background: var(--purple); border-radius: 50%; animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.admin-placeholder {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; gap: 14px; text-align: center;
+}
+.admin-placeholder .icon { font-size: 32px; opacity: .15; }
+.admin-placeholder p { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.7; }
+.admin-instructions {
+  background: rgba(139,124,246,.05);
+  border: 1px solid rgba(139,124,246,.12);
+  border-radius: var(--r); padding: 14px 16px;
+  margin-bottom: 16px;
+  font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.8;
+}
+.admin-instructions strong { color: var(--purple); font-weight: 500; }
+.copy-bar {
+  padding: 10px 16px; background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.copy-hint { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.copy-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+  padding: 7px 14px; background: transparent;
+  border: 1px solid var(--purple); color: var(--purple);
+  border-radius: var(--r); transition: background .15s, color .15s;
+}
+.copy-btn:hover { background: var(--purple); color: #fff; }
+.copy-btn.done  { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ============================================================
+   MODAL / OVERLAY
+   ============================================================ */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.88);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 500; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border: 2px solid var(--accent);
+  border-radius: 10px; padding: 44px 40px;
+  max-width: 480px; width: 100%; text-align: center;
+  transform: translateY(20px); transition: transform .25s;
+}
+.overlay.show .modal { transform: translateY(0); }
+.modal-score { font-family: var(--serif); font-size: 80px; font-weight: 900; color: var(--accent); line-height: 1; }
+.modal-pct { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin: 6px 0 22px; }
+.modal-breakdown { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+.mb-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mb-num { font-family: var(--serif); font-size: 30px; font-weight: 900; }
+.mb-num.g { color: var(--green); }
+.mb-num.r { color: var(--red); }
+.mb-num.a { color: var(--accent); }
+.mb-lbl { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.modal-msg { font-size: 14px; line-height: 1.6; margin-bottom: 28px; color: var(--muted); }
+.modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.modal-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 12px 24px;
+  border-radius: var(--r);
+}
+.modal-btn.primary { background: var(--accent); color: #000; border: none; }
+.modal-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.modal-btn.danger { background: transparent; border: 1px solid var(--accent2); color: var(--accent2); }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.spin { display: inline-block; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sep { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ============================================================
+   API KEY GATE
+   ============================================================ */
+.gate-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.gate-overlay.hidden { display: none; }
+.gate-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 520px; width: 100%;
+  overflow: hidden;
+}
+.gate-top {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 32px 32px 28px;
+  text-align: center;
+}
+.gate-icon { font-size: 36px; margin-bottom: 12px; }
+.gate-title {
+  font-family: var(--serif); font-size: 28px; font-weight: 900;
+  margin-bottom: 6px;
+}
+.gate-title em { color: var(--accent); font-style: italic; }
+.gate-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+.gate-body { padding: 28px 32px; }
+.gate-steps {
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;
+}
+.gate-step {
+  display: flex; align-items: flex-start; gap: 14px;
+  background: var(--surface); border-radius: var(--r);
+  padding: 12px 14px; border: 1px solid var(--border);
+}
+.gate-step-num {
+  font-family: var(--serif); font-size: 20px; font-weight: 900;
+  color: var(--accent); line-height: 1; min-width: 24px;
+}
+.gate-step-text { font-size: 13px; line-height: 1.5; }
+.gate-step-text strong { color: var(--text); font-weight: 500; }
+.gate-step-text a { color: var(--accent); text-decoration: none; }
+.gate-step-text a:hover { text-decoration: underline; }
+.gate-step-text code {
+  background: rgba(201,168,76,.1); color: var(--accent);
+  padding: 1px 6px; border-radius: 3px;
+  font-family: var(--mono); font-size: 12px;
+}
+.gate-input-wrap { position: relative; margin-bottom: 14px; }
+.gate-input {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text); font-family: var(--mono); font-size: 13px;
+  padding: 13px 46px 13px 14px; outline: none;
+  transition: border-color .2s;
+  letter-spacing: 0.5px;
+}
+.gate-input:focus { border-color: var(--accent); }
+.gate-input::placeholder { color: var(--muted); letter-spacing: 0; }
+.gate-eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: transparent; border: none; color: var(--muted);
+  font-size: 16px; cursor: pointer; padding: 4px;
+  transition: color .15s;
+}
+.gate-eye:hover { color: var(--text); }
+.gate-err {
+  font-family: var(--mono); font-size: 11px; color: var(--red);
+  margin-bottom: 12px; display: none; letter-spacing: .5px;
+}
+.gate-err.show { display: block; }
+.gate-btn {
+  width: 100%; padding: 14px;
+  background: var(--accent); color: #0c0c10;
+  font-family: var(--serif); font-size: 18px; font-weight: 900;
+  border: none; border-radius: var(--r);
+  transition: opacity .15s;
+  letter-spacing: -.3px;
+}
+.gate-btn:hover { opacity: .87; }
+.gate-hint {
+  margin-top: 14px;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+  text-align: center; line-height: 1.7; letter-spacing: .5px;
+}
+.gate-hint a { color: var(--accent); text-decoration: none; }
+
+/* API key badge no nav */
+.nav-key-btn {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1px;
+  text-transform: uppercase; padding: 5px 12px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--muted);
+  transition: border-color .15s, color .15s;
+}
+.nav-key-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-key-btn.ok { border-color: rgba(76,175,125,.4); color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="gate-overlay" id="gate-overlay">
+  <div class="gate-card">
+    <div class="gate-top">
+      <div class="gate-icon">🔑</div>
+      <div class="gate-title">Configure sua <em>API Key</em></div>
+      <div class="gate-sub">NECESSÁRIA PARA A IA AVALIAR SUAS RESPOSTAS</div>
+    </div>
+    <div class="gate-body">
+      <div class="gate-steps">
+        <div class="gate-step">
+          <div class="gate-step-num">1</div>
+          <div class="gate-step-text">
+            O simulado agora suporta duas APIs! Acesse o <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> (para usar o Gemini) OU o <a href="https://console.groq.com/keys" target="_blank">Groq Console</a> (para usar o Llama 3).
+          </div>
+        </div>
+        <div class="gate-step">
+          <div class="gate-step-num">2</div>
+          <div class="gate-step-text">
+            Crie sua chave de desenvolvedor (Create API Key). <strong>Dica: O plano gratuito do Groq permite o dobro de mensagens por minuto.</strong>
+          </div>
+        </div>
+        <div class="gate-step">
+          <div class="gate-step-num">3</div>
+          <div class="gate-step-text">
+            Copie a key gerada (começa com <code>AIza...</code> ou <code>gsk_...</code>) e cole abaixo. O sistema identifica sozinho qual IA usar!
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-input-wrap">
+        <input class="gate-input" type="password" id="gate-key-input"
+          placeholder="AIzaSy... ou gsk_..." autocomplete="off"
+          onkeydown="if(event.key==='Enter') saveKey()">
+        <button class="gate-eye" onclick="toggleKeyVis()" title="Mostrar/ocultar">👁</button>
+      </div>
+      <div class="gate-err" id="gate-err">⚠ Key inválida — deve começar com AIza ou gsk_</div>
+      <button class="gate-btn" onclick="saveKey()">Salvar e Entrar →</button>
+      <div class="gate-hint">
+        Sua key fica salva <strong>só no seu navegador</strong> (localStorage).<br>
+        Nunca é enviada a nenhum servidor além da API escolhida.
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="nav-logo">Simul<em>ado</em></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('sim')" id="tab-sim">Simulado</button>
+    <button class="nav-tab" onclick="showView('hist')" id="tab-hist">Histórico <span class="badge" id="hist-badge" style="display:none">0</span></button>
+    <button class="nav-tab" onclick="showView('admin')" id="tab-admin">Admin</button>
+  </div>
+  <button class="nav-key-btn" id="nav-key-btn" onclick="openKeyGate()" title="Trocar API Key">⚙ API Key</button>
+</nav>
+
+<div class="view active" id="view-sim">
+  <div class="sim-hero">
+    <div class="sim-hero-tag">UFABC · Ciências Sociais</div>
+    <h1>Estrutura e<br><em>Dinâmica Social</em></h1>
+    <p id="hero-subtitle">10 questões · Weber · Marx · Durkheim · Bauman</p>
+    <div class="hero-chips">
+      <span class="chip">Objetiva</span>
+      <span class="chip">Discursiva</span>
+      <span class="chip hi">IA avalia</span>
+      <span class="chip hi">Salva histórico</span>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-row">
+      <span class="prog-label">PROGRESSO</span>
+      <span class="prog-label" id="prog-txt">0 / 0</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div class="questions" id="q-container"></div>
+
+  <div class="submit-area">
+    <button class="submit-btn" onclick="submitAll()">Ver Resultado Final →</button>
+  </div>
+</div>
+
+<div class="view" id="view-hist">
+  <div class="hist-wrap">
+    <div class="hist-header">
+      <h2>Meu <em>Histórico</em></h2>
+      <p>TODAS AS TENTATIVAS SALVAS · CLIQUE PARA EXPANDIR</p>
+    </div>
+    <div id="hist-content"></div>
+  </div>
+</div>
+
+<div class="view" id="view-admin">
+  <div class="admin-wrap">
+    <div class="admin-panel">
+      <div class="admin-head">
+        <div>
+          <div class="admin-head-title">↳ Entrada</div>
+          <div class="admin-head-sub">Cole suas questões (qualquer formato)</div>
+        </div>
+      </div>
+      <div class="admin-body">
+        <div class="admin-instructions">
+          <strong>Como usar:</strong><br>
+          Cole suas questões no formato abaixo.<br>
+          Sem precisar de API — processa na hora! <br><br>
+          <strong>Formato:</strong><br>
+          <code style="color:var(--accent);font-size:10px">1. (Objetiva – Weber) Texto da questão<br>
+A) opção<br>B) opção ← correta<br>C) opção<br>D) opção<br><br>
+2. (Discursiva – Marx) Texto da questão<br>
+* bullet opcional<br>* bullet opcional</code>
+        </div>
+        <textarea class="admin-ta" id="admin-input" placeholder="Cole suas questões aqui…
+
+Exemplo:
+1. (Objetiva – Weber)
+Para Weber, o espírito do capitalismo…
+A) Alternativa A
+B) Alternativa B ← correta
+C) Alternativa C
+D) Alternativa D
+
+2. (Discursiva – Marx)
+Explique o conceito de mais-valia."></textarea>
+      </div>
+      <div class="admin-footer">
+        <button class="admin-clear-btn" onclick="adminClear()">✕</button>
+        <button class="admin-gen-btn" id="admin-gen-btn" onclick="adminGenerate()">
+          <span>⚡</span> Processar
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-panel" style="border-right:none;">
+      <div class="admin-head">
+        <div>
+          <div class="admin-head-title">↳ Saída</div>
+          <div class="admin-head-sub">Código gerado — aplique direto</div>
+        </div>
+      </div>
+      <div class="admin-status" id="admin-status">
+        <div class="admin-status-dot"></div>
+        <span id="admin-status-txt">Processando…</span>
+      </div>
+      <div class="admin-body" id="admin-out-body" style="padding:0; display:flex; flex-direction:column;">
+        <div class="admin-placeholder" id="admin-placeholder">
+          <div class="icon">⌗</div>
+          <p>Cole as questões ao lado e clique<br><strong style="color:var(--purple)">Processar</strong> → <strong style="color:var(--accent)">Aplicar</strong><br><br>
+          <span style="color:var(--green);font-size:10px">✔ Sem IA · Sem API key · Instantâneo</span></p>
+        </div>
+      </div>
+      <div class="copy-bar" id="admin-copy-bar" style="display:none;">
+        <span class="copy-hint" id="admin-q-count"></span>
+        <div style="display:flex;gap:8px;">
+          <button class="copy-btn" id="admin-copy-btn" onclick="adminCopy()">⊕ Copiar</button>
+          <button class="admin-apply-btn" onclick="adminApply()">✔ Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-score" id="mod-score"></div>
+    <div class="modal-pct">Pontuação Final</div>
+    <div class="modal-breakdown" id="mod-breakdown"></div>
+    <div class="modal-msg" id="mod-msg"></div>
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="closeModal()">Revisar Respostas</button>
+      <button class="modal-btn primary" onclick="showView('hist')">Ver Histórico</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   API KEY MANAGEMENT
+   ============================================================ */
+const KEY_STORAGE = 'simulado_apikey_v1';
+
+function getKey() {
+  return localStorage.getItem(KEY_STORAGE) || '';
+}
+
+function saveKey() {
+  const val = document.getElementById('gate-key-input').value.trim();
+  const err = document.getElementById('gate-err');
+  
+  // Validação Flexível: Aceita Gemini (AIza) ou Groq (gsk_)
+  if (!val.startsWith('AIza') && !val.startsWith('gsk_')) {
+    err.classList.add('show'); return;
+  }
+  
+  err.classList.remove('show');
+  localStorage.setItem(KEY_STORAGE, val);
+  document.getElementById('gate-overlay').classList.add('hidden');
+  updateKeyBadge();
+}
+
+function openKeyGate() {
+  const existing = getKey();
+  if (existing) document.getElementById('gate-key-input').value = existing;
+  document.getElementById('gate-overlay').classList.remove('hidden');
+}
+
+function toggleKeyVis() {
+  const inp = document.getElementById('gate-key-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function updateKeyBadge() {
+  const btn = document.getElementById('nav-key-btn');
+  if (getKey()) {
+    btn.classList.add('ok');
+    btn.textContent = '✔ API Key';
+  } else {
+    btn.classList.remove('ok');
+    btn.textContent = '⚙ API Key';
+  }
+}
+
+function checkGate() {
+  if (!getKey()) {
+    document.getElementById('gate-overlay').classList.remove('hidden');
+  } else {
+    document.getElementById('gate-overlay').classList.add('hidden');
+    updateKeyBadge();
+  }
+}
+
+/* ============================================================
+   CALL: GEMINI API
+   ============================================================ */
+async function geminiCall(prompt, systemPrompt) {
+  const key = getKey();
+  const models = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
+
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { maxOutputTokens: 8192, temperature: 0.7 }
+  };
+  if (systemPrompt) {
+    body.systemInstruction = { parts: [{ text: systemPrompt }] };
+  }
+
+  let lastErr = null;
+
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await r.json();
+
+      if (r.status === 400 && (data.error?.message||'').includes('API_KEY'))
+        throw { fatal: true, msg: '🔑 API Key do Gemini inválida.' };
+      if (r.status === 403)
+        throw { fatal: true, msg: '🔑 API Key sem permissão.' };
+      if (r.status === 429) 
+        throw { fatal: true, msg: '⏳ Limite do Gemini atingido. Aguarde um minuto.' };
+
+      if (!r.ok || data.error) {
+        lastErr = data.error?.message || `HTTP ${r.status}`;
+        continue;
+      }
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) { lastErr = 'Resposta vazia da API'; continue; }
+
+      return text;
+
+    } catch(e) {
+      if (e.fatal) throw { msg: e.msg };
+      lastErr = e.message || String(e);
+    }
+  }
+  throw { msg: `⚠️ Todos os modelos do Gemini falharam. (${lastErr})` };
+}
+
+/* ============================================================
+   CALL: GROQ API (LLAMA 3)
+   ============================================================ */
+async function groqCall(prompt, systemPrompt) {
+  const key = getKey();
+  const model = 'llama-3.3-70b-versatile'; 
+
+  const messages = [];
+  if (systemPrompt) {
+    messages.push({ role: 'system', content: systemPrompt });
+  }
+  messages.push({ role: 'user', content: prompt });
+
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}` 
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 8192 
+      })
+    });
+
+    const data = await r.json();
+
+    if (r.status === 401) throw { fatal: true, msg: '🔑 API Key do Groq inválida.' };
+    if (r.status === 429) throw { fatal: true, msg: '⏳ Limite do Groq atingido. Aguarde um pouco.' };
+    
+    if (!r.ok || data.error) {
+      throw { msg: data.error?.message || `Erro HTTP ${r.status}` };
+    }
+
+    return data.choices[0].message.content;
+
+  } catch(e) {
+    if (e.fatal) throw { msg: e.msg };
+    throw { msg: `⚠️ Erro no Groq: ${e.message || String(e)}` };
+  }
+}
+
+let QUESTIONS = [
+  {
+    id: 1,
+    type: 'obj',
+    author: 'Poell, Nieborg & van Dijck',
+    text: '(Q1 do professor) O conceito de "Web 2.0" surgiu por volta de 2005 e teve relação direta com o que viria a ser chamado de "plataforma". Qual alternativa descreve melhor essa relação?',
+    options: [
+      'A Web 2.0 substituiu o conceito de plataforma, tornando-o obsoleto no debate acadêmico',
+      'A Web 2.0 foi um exercício discursivo que pavimentou o caminho para a erosão da web aberta e a consolidação de plataformas proprietárias como Facebook e YouTube',
+      'A Web 2.0 representou uma tentativa técnica de historicizar mudanças tecnológicas sem relação com plataformas comerciais',
+      'A Web 2.0 e o conceito de plataforma são fenômenos independentes, sem relação causal entre si'
+    ],
+    correct: 1,
+    feedback: {
+      correct: 'Correto! Segundo os autores, a Web 2.0 foi "um exercício discursivo direcionado a um público-alvo" que pavimentou o caminho para a erosão da web aberta rumo a uma "rede aplicada" de sites proprietários. Serviços como YouTube, Facebook e Twitter foram então aclamados como "plataformas de redes sociais", consolidando o termo no vocabulário popular e preparando o terreno conceitual para a plataformização.',
+      wrong: 'Releia a seção inicial do artigo. A Web 2.0 e o conceito de plataforma são profundamente conectados: o discurso da Web 2.0 legitimou e preparou o terreno para que plataformas proprietárias se tornassem os hubs centrais da internet, substituindo a web aberta. Não foi uma mudança técnica, mas discursiva e econômica.'
+    }
+  },
+  {
+    id: 2,
+    type: 'disc',
+    author: 'Estudos de Software',
+    text: '(Q2 do professor) Explique a abordagem do processo de plataformização pelo campo dos estudos de software, citando um exemplo de seu impacto diferente do texto.',
+    keywords: ['estudos de software','helmond','infraestrutura','APIs','plataformização','penetração','extensoes','dados','terceiros','kits de desenvolvimento','programavel','dataficacao','web','plataforma','comportamental'],
+    gabarito: 'Os estudos de software definem plataformização a partir da dimensao computacional e infraestrutural. Helmond (2015) a define como a "penetracao de extensoes das plataformas na Web e o processo no qual terceiros preparam seus dados para as plataformas". O foco esta nas APIs (interfaces de programacao de aplicativos) e kits de desenvolvimento de software, que permitem que terceiros integrem seus sistemas as infraestruturas das plataformas, expandindo suas fronteiras. Essas infraestruturas sao programaveis e orientadas a coleta e processamento sistematico de dados comportamentais dos usuarios. EXEMPLO (diferente do texto): O pixel de rastreamento do Facebook instalado em sites de e-commerce externos coleta dados sobre o comportamento dos usuarios (o que visualizaram, por quanto tempo, o que colocaram no carrinho) e os envia a plataforma, que usa esses dados para segmentacao publicitaria. Isso e plataformizacao da web via extensao infraestrutural — o Facebook penetra em setores economicos externos sem que o usuario perceba.'
+  },
+  {
+    id: 3,
+    type: 'disc',
+    author: 'Estudos de Negócios',
+    text: '(Q3 do professor) Explique como a abordagem da área de negócios explica a plataformização, citando um exemplo de seu impacto diferente do texto.',
+    keywords: ['mercados multilaterais','mercados bilaterais','efeitos de rede','externalidades','complementadores','usuarios finais','operadores','plataforma','negocios','acumulacao','poder','concentracao','monetizacao','competicao','dois lados'],
+    gabarito: 'A abordagem de negocios analisa plataformas como mercados bilaterais ou multilaterais que conectam usuarios finais a complementadores (produtores de conteudo, anunciantes, desenvolvedores). A plataformizacao, nessa perspectiva, e a reorganizacao das relacoes economicas em torno desses mercados. O conceito central sao os efeitos de rede: quanto mais usuarios uma plataforma atrai, mais atraente ela se torna para complementadores e vice-versa — gerando concentracao de mercado e poder economico em poucas empresas. EXEMPLO (diferente do texto): O iFood conecta restaurantes (complementadores) a consumidores (usuarios finais). A medida que cresce, cria efeitos de rede que dificultam a entrada de concorrentes e aumentam a dependencia tanto dos restaurantes quanto dos usuarios. Restaurantes que nao estao no iFood perdem visibilidade; usuarios que nao usam ficam sem acesso a descontos e comodidade. Isso e plataformizacao do setor de alimentacao — o mercado se reorganiza em torno da plataforma.'
+  },
+  {
+    id: 4,
+    type: 'disc',
+    author: 'Economia Política Crítica',
+    text: '(Q4 do professor) Explique o processo de plataformização pela abordagem da economia política crítica, citando um exemplo de seu impacto diferente do texto.',
+    keywords: ['economia politica','exploracao','trabalho','vigilancia','imperialismo de plataforma','poder','Scholz','Jin','Fuchs','acumulacao','desigualdade','roubo de salario','gig economy','concentracao','capital','bug'],
+    gabarito: 'A economia politica critica analisa a plataformizacao como extensao e intensificacao do poder das plataformas globais, com foco em exploracao do trabalho, vigilancia e imperialismo. Scholz (2016) afirma que "o roubo de salario e uma caracteristica, nao um bug" das plataformas — referindo-se ao trabalho nao remunerado que usuarios realizam ao gerar dados e conteudo. Jin (2013) introduz o "imperialismo de plataforma", mostrando como o dominio de empresas como Google e Facebook representa continuacao do imperialismo americano via exploracao de plataformas. EXEMPLO (diferente do texto): Motoristas do Uber sao classificados como "parceiros autonomos", sem direitos trabalhistas (ferias, previdencia, horas extras), enquanto a plataforma extrai valor de seu trabalho e de seus dados comportamentais de mobilidade. O "roubo de salario" ocorre na forma de taxas abusivas e ausencia de protecoes legais — um caso emblematico de exploracao laboral mediada por algoritmo.'
+  },
+  {
+    id: 5,
+    type: 'disc',
+    author: 'Estudos Culturais',
+    text: '(Q5 do professor) Pela abordagem dos estudos culturais, explique os efeitos da plataformização sobre as relações sociais, de trabalho e cultural, com exemplos.',
+    keywords: ['estudos culturais','trabalho aspiracional','hope labor','trabalho relacional','praticas culturais','imaginarios','genero','streamers','vloggers','blogueiros','reorganizacao','usuarios','produtores','identidade','plataforma','Duffy'],
+    gabarito: 'Os estudos culturais analisam como a plataformizacao reorganiza praticas e imaginacoes culturais em torno das plataformas. Pesquisadores criaram conceitos como "trabalho aspiracional" (Duffy, 2016) e "hope labor" (Kuehn e Corrigan, 2013) para descrever como novas ocupacoes — streamers, vloggers, influenciadores — emergem sob promessa de sucesso, frequentemente sem remuneracao justa. Duffy aponta que essas ocupacoes tendem a reificar hierarquias de genero, deixando o trabalho das mulheres nao reconhecido. EFEITOS SOCIAIS: as plataformas moldam como as pessoas se relacionam, expressam identidade e constroem comunidade — mediando afeto, amizade e pertencimento. EFEITOS CULTURAIS: o conteudo e produzido segundo metricas das plataformas (likes, engajamento, retencao), transformando os proprios formatos culturais. EXEMPLO: youtubers que editam videos para maximizar a retencao nos primeiros 30 segundos (exigencia do algoritmo), sacrificando narrativa e profundidade em favor de otimizacao para o ranking — a logica da plataforma molda a forma cultural.'
+  },
+  {
+    id: 6,
+    type: 'obj',
+    author: 'Poell, Nieborg & van Dijck',
+    text: '(Q6 — conceito central) Segundo os autores, a plataformização é definida como:',
+    options: [
+      'A criacao de novas plataformas digitais que competem entre si no mercado tecnologico global',
+      'A penetracao de infraestruturas, processos economicos e estruturas governamentais de plataformas em diferentes setores economicos e esferas da vida, alem da reorganizacao de praticas e imaginacoes culturais em torno dessas plataformas',
+      'O processo pelo qual usuarios finais adotam plataformas digitais para fins de entretenimento e comunicacao pessoal',
+      'A regulacao democratica das plataformas digitais por instituicoes publicas nacionais e internacionais'
+    ],
+    correct: 1,
+    feedback: {
+      correct: 'Correto! Essa e a definicao central do artigo, que sintetiza as quatro perspectivas academicas: a parte institucional vem dos estudos de software + negocios + economia politica (infraestrutura, processos economicos, governanca) e a parte cultural vem dos estudos culturais (reorganizacao de praticas e imaginacoes). Decore essa definicao — ela quase certamente cai na prova do jeito que esta.',
+      wrong: 'Atencao — essa definicao e o nucleo do artigo inteiro. Plataformizacao nao e simplesmente "usar plataformas": e um processo estrutural de penetracao das plataformas em diferentes esferas da vida, reorganizando relacoes economicas, politicas e culturais. Releia o segundo paragrafo da secao "(Re)definindo plataformizacao".'
+    }
+  },
+  {
+    id: 7,
+    type: 'disc',
+    author: 'Infraestrutura de Dados',
+    text: '(Q7 do professor) Explique como funciona a dimensão da infraestrutura de dados da plataformização, identificando a área de estudo, o conceito de dataficação e sua relação com lojas de aplicativos.',
+    keywords: ['infraestrutura de dados','dataficacao','estudos de software','metadados comportamentais','aplicativos','plugins','rastreadores','sensores','App Store','APIs','quantificacao','algoritmico','monetizacao','Apple','Google','dados','HealthKit'],
+    gabarito: 'A dimensao da infraestrutura de dados e estudada principalmente pelos estudos de software. O conceito central e a dataficacao: o processo pelo qual plataformas digitais transformam em dados praticas e processos que historicamente escapavam a quantificacao (Kitchin, 2014). Nao se trata apenas de dados de perfil, mas principalmente de metadados comportamentais — o que o usuario faz, por quanto tempo, em que sequencia, com quem. Essa coleta ocorre pela expansao das infraestruturas na forma de aplicativos, plugins, rastreadores e sensores ativos e passivos, integrando plataformas a smartphones, smartwatches, eletrodomesticos e carros. RELACAO COM LOJAS DE APLICATIVOS: no caso da App Store da Apple, toda distribuicao de software de terceiros passa pela loja, permitindo que a Apple controle quais dados sao coletados, por quem e com que finalidade. A estrutura HealthKit padroniza os dados de saude coletados por aplicativos — quem usa a App Store se sujeita a interpretacao da Apple sobre o que conta como dado de "saude". Isso e plataformizacao da infraestrutura de dados: a plataforma define os padroes e controla os fluxos informacionais de todo um setor.'
+  },
+  {
+    id: 8,
+    type: 'disc',
+    author: 'Mercados',
+    text: '(Q8 do professor) Explique como funciona a dimensão do Mercado da plataformização, identificando a área de estudo, os conceitos de mercados bilaterais e multilaterais e a relação de dependência dos desenvolvedores de aplicativos.',
+    keywords: ['mercado','bilateral','multilateral','negocios','efeitos de rede','dependencia','desenvolvedores','aplicativos','complementadores','usuarios finais','anunciantes','duopolio','Apple','Google','monetizacao','visibilidade','concentracao','PlayStation'],
+    gabarito: 'A dimensao do mercado e analisada pelos estudos de negocios. Mercados tradicionais sao unilaterais (empresa vende diretamente ao consumidor). Plataformas constituem mercados bilaterais — conectando dois lados distintos, como usuarios e desenvolvedores (ex: PlayStation conecta jogadores e empresas de games) — ou multilaterais, agregando multiplos atores (usuarios, anunciantes, desenvolvedores, produtores de conteudo). Os efeitos de rede tornam esses mercados concentrados: quanto mais desenvolvedores publicam na App Store, mais usuarios ela atrai; quanto mais usuarios, mais desenvolvedores aderem. DEPENDENCIA DOS DESENVOLVEDORES: o duopolio Apple/Google controla todas as transacoes de aplicativos. O suprimento de apps e altissimo (milhoes), tornando os novos desenvolvedores totalmente dependentes da publicidade e da promocao seletiva das plataformas para ganhar visibilidade. Alem disso, desenvolvedores de aplicativos sao incentivados a coletar dados dos usuarios para rastrear e otimizar engajamento — o que retroalimenta a dimensao da dataficacao. E assimetria de poder estrutural: a plataforma define regras, precos e quem aparece.'
+  },
+  {
+    id: 9,
+    type: 'disc',
+    author: 'Governança',
+    text: '(Q9 do professor) Explique como funciona a dimensão da governança do processo de plataformização, identificando a área de estudo, o conceito de classificação algorítmica e a relevância dos contratos de licença.',
+    keywords: ['governanca','algoritmo','classificacao algoritmica','contratos','termos de servico','licenca','interfaces','moderacao','APIs','kits de desenvolvimento','economia politica','estudos de software','opacidade','caixa preta','regras','normas','Apple','Play Store'],
+    gabarito: 'A dimensao da governanca e estudada pela economia politica e pelos estudos de software. As plataformas governam por tres instrumentos: (1) INTERFACES GRAFICAS — definem o que usuarios podem fazer, oferecendo botoes especificos (curtir, seguir, comprar, pagar) e metricas que orientam comportamentos; (2) CLASSIFICACAO ALGORITMICA — os algoritmos privilegiam sinais de dados especificos, determinando o que se torna visivel. A Play Store do Google e uma "caixa preta": o ranking dos aplicativos baseia-se em algoritmos opacos e constantemente alterados sem transparencia — quem nao entende o algoritmo fica invisivel; (3) CONTRATOS E POLITICAS — termos de servico, contratos de licenca e diretrizes para desenvolvedores que devem ser aceitos para acessar a plataforma. RELEVANCIA DOS CONTRATOS: ao clicar em "aceitar", o usuario ou desenvolvedor sujeita-se as regras da plataforma, incluindo mudancas unilaterais. E por isso que a Apple pode remover aplicativos sem aviso previo (Hestres, 2013). Esse poder contratual combinado com algoritmos opacos constitui a estrutura de governanca da plataformizacao.'
+  },
+  {
+    id: 10,
+    type: 'obj',
+    author: 'Poell, Nieborg & van Dijck',
+    text: '(Pegadinha) Segundo o artigo, qual afirmação sobre a relação entre as quatro perspectivas de estudo da plataformização é CORRETA?',
+    options: [
+      'As quatro perspectivas sao mutuamente excludentes e devem ser aplicadas separadamente conforme o objeto de estudo',
+      'Os estudos culturais sao superiores as outras abordagens por capturar a dimensao humana da plataformizacao',
+      'As quatro perspectivas sao complementares e as mudancas institucionais e culturais estao, na pratica, estritamente inter-relacionadas',
+      'A economia politica critica invalida a abordagem de negocios por ignorar as relacoes de poder estruturais'
+    ],
+    correct: 2,
+    feedback: {
+      correct: 'Correto! Os autores sao explicitos: as perspectivas "nao sao mutuamente excludentes". As mudancas institucionais (infraestrutura, mercado, governanca) e as praticas culturais estao, na pratica, estritamente inter-relacionadas. Uma visao critica e abrangente da plataformizacao so pode ser alcancada combinando as quatro perspectivas — esse argumento de sintese e central no artigo e vai cair na prova.',
+      wrong: 'Essa e a pegadinha classica desse texto. Os autores defendem explicitamente a complementaridade das abordagens. Cada uma ilumina uma dimensao real: infraestrutura (software), economia (negocios), poder (economia politica) e cultura (estudos culturais). Nenhuma e superior ou substitui a outra — a plataformizacao so pode ser compreendida integrando todas.'
+    }
+  },
+  {
+    id: 11,
+    type: 'disc',
+    author: 'Plantin et al.',
+    text: '(Pegadinha conceitual) Explique a diferença entre "plataforma de infraestrutura" e "infraestrutura de plataforma" conforme Plantin et al. (2018), e por que essa distinção importa politicamente.',
+    keywords: ['plataforma de infraestrutura','infraestrutura de plataforma','Plantin','monopolio','governo','empresa privada','ferroviario','telefonico','eletrico','concentracao','transferencia','riqueza','responsabilidade','digital','privado','regulacao'],
+    gabarito: 'Plantin et al. (2018) identificam uma tensao fundamental: ha ao mesmo tempo uma "plataforma de infraestrutura" (quando a plataforma digital se comporta como infraestrutura essencial de uso coletivo, similar a estradas ou redes eletricas) e uma "infraestrutura de plataforma" (quando infraestruturas tradicionais — telecomunicacoes, transporte — sao reorganizadas a partir da logica das plataformas digitais). Os autores argumentam que as tecnologias digitais criaram alternativas de menor custo as infraestruturas de monopolio governamentais, mas em troca ocorreu uma transferencia de riqueza e responsabilidade para empresas privadas. Assim, as principais empresas de plataformas emergiram como os "equivalentes modernos dos monopolios ferroviarios, telefonicos e de servicos eletricos do final dos seculos XIX e XX". IMPORTANCIA POLITICA: as antigas infraestruturas eram reguladas pelo Estado com vistas ao interesse publico; as novas sao geridas por corporacoes com fins lucrativos, sem equivalente nivel de regulacao — dai a urgencia do debate sobre regulacao democratica das plataformas.'
+  },
+  {
+    id: 12,
+    type: 'disc',
+    author: 'Integração',
+    text: '(Q10 do professor — questão integradora final) Qual é a posição dos autores sobre uma regulação "democrática e eficiente" das plataformas? Apresente argumentos favoráveis e contrários à regulamentação.',
+    keywords: ['regulacao','democratica','eficiente','plataformas','poder','infraestrutura','governanca','mercado','interesse publico','cidadania','disparidades','riqueza','normas locais','globais','controle','autonomia','monopolio','instituicoes publicas'],
+    gabarito: 'Os autores afirmam que "a plataformizacao so pode ser regulada de forma democratica e efetiva pelas instituicoes publicas se entendermos os principais mecanismos em acao nesse processo" — defendendo a regulacao como necessaria, mas condicionada ao conhecimento profundo do fenomeno. ARGUMENTOS FAVORAVEIS: (1) Plataformas acumularam poder equivalente a monopolios historicos (ferrovias, telecomunicacoes) que foram regulados pelo Estado por necessidade publica; (2) As estruturas de governanca das plataformas (algoritmos, termos de servico) frequentemente conflitam com normas locais e nacionais sem transparencia; (3) A concentracao de mercado gera disparidades na distribuicao de riqueza e poder, exigindo intervencao publica; (4) A circulacao de desinformacao e discursos de odio demonstra a incapacidade de autorregulacao efetiva. ARGUMENTOS CONTRARIOS ou LIMITACOES: (1) A velocidade de mudanca das plataformas supera a capacidade regulatoria dos Estados; (2) Plataformas globais operam alem das fronteiras nacionais, limitando a eficacia de regulacoes locais; (3) Regulacao excessiva pode restringir inovacao e liberdade de expressao; (4) O desafio e integrar plataformas "sem comprometer as tradicoes vitais de cidadania e sem aumentar as disparidades na distribuicao de riqueza e poder" — tensao sem solucao simples.'
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let answered  = {};   
+let discScores= {};   
+let discFeedbacks = {};  
+
+/* ============================================================
+   STORAGE HELPERS
+   ============================================================ */
+const HIST_KEY = 'simulado_history_v1';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
+}
+function saveHistory(arr) {
+  localStorage.setItem(HIST_KEY, JSON.stringify(arr));
+}
+
+/* ============================================================
+   NAV / VIEWS
+   ============================================================ */
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(`view-${v}`).classList.add('active');
+  document.getElementById(`tab-${v}`).classList.add('active');
+  if (v === 'hist') renderHistory();
+}
+
+/* ============================================================
+   BUILD SIMULADO
+   ============================================================ */
+function buildSim() {
+  answered = {}; discScores = {}; discFeedbacks = {};
+  const c = document.getElementById('q-container');
+  c.innerHTML = '';
+  const subtitle = QUESTIONS.map(q=>q.author).filter((a,i,s)=>s.indexOf(a)===i).join(' · ');
+  document.getElementById('hero-subtitle').textContent = `${QUESTIONS.length} questões · ${subtitle}`;
+  QUESTIONS.forEach(q => c.appendChild(buildCard(q)));
+  updateProgress();
+}
+
+function buildCard(q) {
+  const div = document.createElement('div');
+  div.className = 'qcard'; div.id = `qcard-${q.id}`;
+  const typeLabel = q.type === 'obj' ? 'Objetiva' : 'Discursiva';
+  div.innerHTML = `
+    <div class="qcard-head">
+      <div class="qnum">${String(q.id).padStart(2,'0')}</div>
+      <div>
+        <div class="qmeta-type">${typeLabel}</div>
+        <div class="qmeta-author">${q.author}</div>
+      </div>
+    </div>
+    <div class="qcard-body">
+      <div class="qtext">${q.text}</div>
+      ${q.type==='obj' ? buildOpts(q) : buildDisc(q)}
+      <div class="fb-box" id="fb-${q.id}">
+        <div class="fb-title" id="fb-title-${q.id}"></div>
+        <div id="fb-body-${q.id}"></div>
+      </div>
+      <div class="chat-wrap" id="chat-wrap-${q.id}">
+        <div class="chat-log" id="chat-log-${q.id}"></div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input-${q.id}"
+            placeholder="Tire sua dúvida sobre essa questão…" rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat(${q.id})}"
+            oninput="autoResize(this)"></textarea>
+          <button class="chat-send-btn" id="chat-send-${q.id}" onclick="sendChat(${q.id})">Enviar</button>
+        </div>
+      </div>
+    </div>`;
+  return div;
+}
+
+function buildOpts(q) {
+  const L = ['A','B','C','D'];
+  return `<div class="opts" id="opts-${q.id}">` +
+    q.options.map((o,i)=>`
+      <div class="opt" id="opt-${q.id}-${i}" onclick="pickOpt(${q.id},${i})">
+        <span class="opt-letter">${L[i]}</span>
+        <span class="opt-text">${o}</span>
+      </div>`).join('') + `</div>`;
+}
+
+function buildDisc(q) {
+  return `
+    <textarea class="disc-ta" id="disc-${q.id}" placeholder="Digite sua resposta aqui…"
+      oninput="onDiscInput(${q.id})"></textarea>
+    <button class="eval-btn" id="eval-btn-${q.id}" onclick="evalDisc(${q.id})" disabled>
+      <span>⚡</span> Avaliar com IA
+    </button>`;
+}
+
+/* ============================================================
+   OBJETIVA
+   ============================================================ */
+function pickOpt(qId, idx) {
+  if (answered[qId] !== undefined) return;
+  const q = QUESTIONS.find(x=>x.id===qId);
+  answered[qId] = idx;
+  const isOk = idx === q.correct;
+
+  document.querySelectorAll(`#opts-${qId} .opt`).forEach((el,i)=>{
+    el.onclick = null;
+    if (i===q.correct)         el.classList.add('ok');
+    else if (i===idx && !isOk) el.classList.add('no');
+  });
+
+  showFbObj(qId, isOk, q);
+  updateProgress();
+}
+
+function showFbObj(qId, isOk, q) {
+  const fb = document.getElementById(`fb-${qId}`);
+  fb.className = `fb-box show ${isOk ? 'ok' : 'no'}`;
+  document.getElementById(`fb-title-${qId}`).textContent = isOk ? '✔ Correto!' : '✘ Incorreto';
+  const bodyEl = document.getElementById(`fb-body-${qId}`);
+  const comment = document.createElement('p');
+  comment.style.cssText = 'margin-bottom:10px; font-size:13px; line-height:1.6;';
+  comment.textContent = isOk ? q.feedback.correct : q.feedback.wrong;
+  const sep = document.createElement('div');
+  sep.style.cssText = 'border-top:1px solid rgba(255,255,255,0.08); margin:10px 0;';
+  const label = document.createElement('div');
+  label.style.cssText = 'font-family:var(--mono); font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:8px;';
+  label.textContent = '📝 Como escrever na prova discursiva';
+  const gabarito = document.createElement('p');
+  gabarito.style.cssText = 'font-size:13px; line-height:1.7; color:var(--text); background:rgba(201,168,76,0.05); border-left:2px solid var(--accent); padding:10px 12px; border-radius:4px; margin-bottom:0;';
+  gabarito.textContent = q.gabarito || q.feedback.correct;
+  bodyEl.innerHTML = '';
+  bodyEl.appendChild(comment);
+  bodyEl.appendChild(sep);
+  bodyEl.appendChild(label);
+  bodyEl.appendChild(gabarito);
+  bodyEl.appendChild(makeChatBtn(qId));
+  chatContexts[qId] = buildChatContext(q, null, q.feedback.correct);
+}
+
+function showFbDisc(qId, cls, title, aiText, gabarito) {
+  const fb = document.getElementById(`fb-${qId}`);
+  fb.className = `fb-box show ${cls}`;
+  document.getElementById(`fb-title-${qId}`).textContent = title;
+  const bodyEl = document.getElementById(`fb-body-${qId}`);
+  const aiBlock = document.createElement('p');
+  aiBlock.style.cssText = 'font-size:13px; line-height:1.65; margin-bottom:10px;';
+  aiBlock.textContent = aiText;
+  const sep = document.createElement('div');
+  sep.style.cssText = 'border-top:1px solid rgba(255,255,255,0.08); margin:12px 0;';
+  const label = document.createElement('div');
+  label.style.cssText = 'font-family:var(--mono); font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:8px;';
+  label.textContent = '📝 Resposta ideal para a prova';
+  const gabEl = document.createElement('p');
+  gabEl.style.cssText = 'font-size:13px; line-height:1.7; color:var(--text); background:rgba(201,168,76,0.05); border-left:2px solid var(--accent); padding:10px 12px; border-radius:4px; margin-bottom:0;';
+  gabEl.textContent = gabarito;
+  bodyEl.innerHTML = '';
+  bodyEl.appendChild(aiBlock);
+  bodyEl.appendChild(sep);
+  bodyEl.appendChild(label);
+  bodyEl.appendChild(gabEl);
+  bodyEl.appendChild(makeChatBtn(qId));
+  const q = QUESTIONS.find(x=>x.id===qId);
+  const respAluno = document.getElementById(`disc-${qId}`)?.value || '';
+  chatContexts[qId] = buildChatContext(q, respAluno, aiText);
+}
+
+function makeChatBtn(qId) {
+  const btn = document.createElement('button');
+  btn.className = 'chat-toggle-btn';
+  btn.id = `chat-toggle-${qId}`;
+  btn.style.marginTop = '12px';
+  btn.innerHTML = '💬 Tirar dúvida';
+  btn.onclick = () => toggleChat(qId);
+  return btn;
+}
+
+/* ============================================================
+   MINI CHAT (HÍBRIDO GEMINI + GROQ)
+   ============================================================ */
+const chatContexts = {};
+const chatHistories = {};
+
+function buildChatContext(q, respAluno, avaliacao) {
+  let ctx = `Você é um professor de Ciências Sociais da UFABC ajudando um aluno a entender melhor uma questão de prova.\n\nQUESTÃO: ${q.text}\nGABARITO DE REFERÊNCIA: ${q.gabarito}`;
+  if (respAluno) ctx += `\nRESPOSTA DO ALUNO: "${respAluno}"`;
+  if (avaliacao) ctx += `\nAVALIAÇÃO ANTERIOR: ${avaliacao}`;
+  ctx += `\n\nO aluno pode questionar a avaliação, pedir explicações adicionais ou contestar o gabarito. Seja direto, justo e didático. Se o aluno tiver razão, reconheça. Responda sempre em português, de forma concisa.`;
+  return ctx;
+}
+
+function toggleChat(qId) {
+  const wrap = document.getElementById(`chat-wrap-${qId}`);
+  const btn  = document.getElementById(`chat-toggle-${qId}`);
+  const isOpen = wrap.classList.toggle('open');
+  btn.innerHTML = isOpen ? '💬 Fechar dúvida' : '💬 Tirar dúvida';
+  if (isOpen && !chatHistories[qId]) {
+    chatHistories[qId] = [];
+    appendChatMsg(qId, 'ai', 'Pode perguntar! Questione a avaliação, peça mais explicação ou me diga o que não ficou claro. 😊');
+  }
+  if (isOpen) document.getElementById(`chat-input-${qId}`)?.focus();
+}
+
+async function sendChat(qId) {
+  const inp  = document.getElementById(`chat-input-${qId}`);
+  const text = inp.value.trim();
+  if (!text) return;
+  const sendBtn = document.getElementById(`chat-send-${qId}`);
+  
+  inp.value = ''; 
+  inp.style.height = '38px'; 
+  sendBtn.disabled = true;
+  
+  appendChatMsg(qId, 'user', text);
+  const thinking = appendChatMsg(qId, 'ai thinking', 'Pensando...');
+  
+  if (!chatHistories[qId]) chatHistories[qId] = [];
+  if (chatHistories[qId].length > 0 && chatHistories[qId][chatHistories[qId].length - 1].role === 'user') {
+      chatHistories[qId].pop();
+  }
+  chatHistories[qId].push({ role:'user', parts:[{ text }] });
+  
+  try {
+    const key = getKey();
+    let reply = '';
+
+    // LÓGICA DE ROTEAMENTO DA API
+    if (key.startsWith('gsk_')) {
+      // ===== GROQ =====
+      const groqMessages = [{ role: 'system', content: chatContexts[qId] }];
+      chatHistories[qId].forEach(msg => {
+        groqMessages.push({
+          role: msg.role === 'model' ? 'assistant' : 'user',
+          content: msg.parts[0].text
+        });
+      });
+
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: groqMessages, temperature: 0.7, max_tokens: 2048 })
+      });
+
+      const data = await r.json();
+      if (!r.ok || data.error) {
+          if (r.status === 429) throw new Error('⏳ Limite de requisições rápidas. Aguarde um pouco.');
+          if (r.status === 401) throw new Error('🔑 API Key do Groq inválida.');
+          throw new Error(data.error?.message || 'Erro na API do Groq');
+      }
+      reply = data.choices[0].message.content;
+      if (!reply) throw new Error('Sem resposta do Groq.');
+
+    } else {
+      // ===== GEMINI =====
+      const body = {
+        contents: chatHistories[qId],
+        systemInstruction: { parts:[{ text: chatContexts[qId] }] }, 
+        generationConfig: { maxOutputTokens: 8192, temperature: 0.7 } 
+      };
+      
+      const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+      for (const model of models) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+            method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+          });
+          const data = await r.json();
+          if (!r.ok || data.error) {
+              if (r.status === 429) throw new Error('⏳ Muitas mensagens rápidas. Aguarde um minuto.');
+              if (r.status === 400 && data.error?.message?.includes('API_KEY')) throw new Error('🔑 API Key inválida.');
+              continue;
+          }
+          if (data.candidates && data.candidates[0]) {
+              if (data.candidates[0].finishReason === 'SAFETY') throw new Error('A resposta foi bloqueada pelos filtros de segurança.');
+              reply = data.candidates[0].content?.parts?.[0]?.text || '';
+          }
+          if (reply) break;
+        } catch(err) { if(err.message.includes('segurança') || err.message.includes('Aguarde')) throw err; continue; }
+      }
+      if (!reply) throw new Error('Sem resposta da API do Google (Pode ser instabilidade).');
+    }
+    
+    // Sucesso! Registra a resposta.
+    chatHistories[qId].push({ role:'model', parts:[{ text: reply }] });
+    thinking.textContent = reply;
+    thinking.classList.remove('thinking');
+    
+  } catch(e) {
+    thinking.textContent = `⚠️ Erro: ${e.message}`;
+    thinking.classList.remove('thinking');
+    thinking.style.color = 'var(--red)';
+    chatHistories[qId].pop(); 
+  }
+  
+  sendBtn.disabled = false;
+  inp.focus();
+  scrollChatLog(qId);
+}
+
+function appendChatMsg(qId, role, text) {
+  const log = document.getElementById(`chat-log-${qId}`);
+  const msg = document.createElement('div');
+  msg.className = `chat-msg ${role}`;
+  msg.textContent = text;
+  log.appendChild(msg);
+  scrollChatLog(qId);
+  return msg;
+}
+
+function scrollChatLog(qId) {
+  const log = document.getElementById(`chat-log-${qId}`);
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+/* ============================================================
+   DISCURSIVA (HÍBRIDO GEMINI + GROQ)
+   ============================================================ */
+function onDiscInput(qId) {
+  const v = document.getElementById(`disc-${qId}`).value.trim();
+  document.getElementById(`eval-btn-${qId}`).disabled = v.length < 20;
+}
+
+async function evalDisc(qId) {
+  const q = QUESTIONS.find(x=>x.id===qId);
+  const resp = document.getElementById(`disc-${qId}`).value.trim();
+  if (!resp || answered[qId] !== undefined) return;
+
+  const btn = document.getElementById(`eval-btn-${qId}`);
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin">⏳</span> Avaliando…';
+
+  try {
+    const prompt = `Você é um professor rigoroso de Ciências Sociais da UFABC corrigindo uma discursiva de prova.
+
+QUESTÃO: ${q.text}
+GABARITO DE REFERÊNCIA: ${q.gabarito}
+RESPOSTA DO ALUNO: "${resp}"
+
+Avalie em no máximo 4 linhas:
+1. O que está correto na resposta
+2. O que está faltando ou errado
+3. Uma dica objetiva de como melhorar
+
+Ao final, classifique com exatamente uma palavra em linha separada: ÓTIMO / BOM / INCOMPLETO / INSUFICIENTE`;
+
+    // Escolhe a API correta baseado na Key
+    const key = getKey();
+    let txt = '';
+    if (key.startsWith('gsk_')) {
+        txt = await groqCall(prompt);
+    } else {
+        txt = await geminiCall(prompt);
+    }
+
+    let cls='mid', title='💡 Avaliação', score=0.4;
+    if (/ÓTIMO/i.test(txt))            { cls='ok';  title='✔ Ótimo!';       score=1;   }
+    else if (/\bBOM\b/i.test(txt))     { cls='ok';  title='✔ Bom!';         score=0.7; }
+    else if (/INCOMPLETO/i.test(txt))  { cls='mid'; title='⚠ Incompleto';   score=0.4; }
+    else if (/INSUFICIENTE/i.test(txt)){ cls='no';  title='✘ Insuficiente'; score=0;   }
+    else                               { cls='mid'; title='💡 Avaliação';    score=0.4; }
+
+    answered[qId]      = true;
+    discScores[qId]    = score;
+    discFeedbacks[qId] = txt;
+    document.getElementById(`disc-${qId}`).disabled = true;
+    showFbDisc(qId, cls, title, txt, q.gabarito);
+    updateProgress();
+    btn.style.display = 'none';
+  } catch(e) {
+    btn.innerHTML = '<span>⚡</span> Avaliar com IA';
+    btn.disabled = false;
+    const msg = e?.msg || (e instanceof TypeError ? '🌐 Erro de rede. Verifique sua conexão.' : `Erro: ${e.message||e}`);
+    showFb(qId, 'no', '⚠ Erro', msg);
+  }
+}
+
+/* ============================================================
+   FEEDBACK
+   ============================================================ */
+function showFb(qId, cls, title, body) {
+  const fb = document.getElementById(`fb-${qId}`);
+  fb.className = `fb-box show ${cls}`;
+  document.getElementById(`fb-title-${qId}`).textContent = title;
+  document.getElementById(`fb-body-${qId}`).textContent = body;
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function updateProgress() {
+  const total = QUESTIONS.length;
+  const done  = Object.keys(answered).length;
+  document.getElementById('prog-txt').textContent  = `${done} / ${total}`;
+  document.getElementById('prog-fill').style.width = `${(done/total)*100}%`;
+}
+
+/* ============================================================
+   SUBMIT → SAVE → MODAL
+   ============================================================ */
+function submitAll() {
+  const objQ  = QUESTIONS.filter(q=>q.type==='obj');
+  const discQ = QUESTIONS.filter(q=>q.type==='disc');
+
+  let objOk = 0;
+  objQ.forEach(q=>{ if(answered[q.id]===q.correct) objOk++; });
+  let discTotal = 0;
+  discQ.forEach(q=>{ discTotal += (discScores[q.id]||0); });
+
+  const pct = Math.round((objOk + discTotal) / QUESTIONS.length * 100);
+
+  // build per-question snapshot
+  const snap = QUESTIONS.map(q=>{
+    if (q.type==='obj') {
+      const sel = answered[q.id];
+      const ok  = sel === q.correct;
+      return {
+        id:q.id, type:'obj', author:q.author, text:q.text,
+        yourAns: sel !== undefined ? q.options[sel] : null,
+        correctAns: q.options[q.correct],
+        ok, skipped: sel===undefined,
+        feedback: sel!==undefined ? (ok?q.feedback.correct:q.feedback.wrong) : null
+      };
+    } else {
+      const disc = document.getElementById(`disc-${q.id}`)?.value || '';
+      const score= discScores[q.id];
+      let status = 'skip';
+      if (score===1)        status='ok';
+      else if (score>=0.6)  status='ok';
+      else if (score>=0.3)  status='mid';
+      else if (score!==undefined) status='no';
+      return {
+        id:q.id, type:'disc', author:q.author, text:q.text,
+        yourAns:disc, score, status,
+        feedback: discFeedbacks[q.id]||null,
+        gabarito: q.gabarito
+      };
+    }
+  });
+
+  const attempt = {
+    id: Date.now(),
+    date: new Date().toLocaleString('pt-BR'),
+    pct, objOk, objTotal: objQ.length,
+    discScore: Math.round(discTotal*10)/10, discTotal: discQ.length,
+    questions: snap
+  };
+
+  const hist = loadHistory();
+  hist.unshift(attempt);
+  saveHistory(hist);
+  updateHistBadge();
+
+  // modal
+  document.getElementById('mod-score').textContent = `${pct}%`;
+  document.getElementById('mod-breakdown').innerHTML = `
+    <div class="mb-item"><div class="mb-num g">${objOk}/${objQ.length}</div><div class="mb-lbl">Objetivas</div></div>
+    <div class="mb-item"><div class="mb-num a">${Math.round(discTotal*10)/10}/${discQ.length}</div><div class="mb-lbl">Discursivas</div></div>`;
+  const msgs = [
+    {min:85,msg:'🔥 Dominou os clássicos. Vai arrasar na prova!'},
+    {min:65,msg:'👍 Bom resultado! Revise os pontos onde errou.'},
+    {min:45,msg:'📚 Tá no caminho. Foca nas discursivas e nos conceitos-chave.'},
+    {min:0, msg:'💪 Ainda tem espaço pra crescer. Releia os textos com calma.'}
+  ];
+  document.getElementById('mod-msg').textContent = msgs.find(m=>pct>=m.min).msg;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ============================================================
+   HISTÓRICO
+   ============================================================ */
+function updateHistBadge() {
+  const hist = loadHistory();
+  const badge = document.getElementById('hist-badge');
+  if (hist.length > 0) { badge.style.display=''; badge.textContent=hist.length; }
+  else badge.style.display='none';
+}
+
+function renderHistory() {
+  const hist = loadHistory();
+  const c = document.getElementById('hist-content');
+  if (!hist.length) {
+    c.innerHTML=`<div class="hist-empty"><div class="icon">📭</div><p>Nenhuma tentativa ainda.<br>Faça o simulado e volte aqui!</p></div>`;
+    return;
+  }
+  c.innerHTML = hist.map((a,i)=>`
+    <div class="attempt-card" id="atc-${a.id}" onclick="toggleAttempt('${a.id}')">
+      <div class="attempt-head">
+        <div>
+          <div class="attempt-date">${a.date}</div>
+          <div class="attempt-title">Tentativa #${hist.length - i}</div>
+        </div>
+        <div>
+          <div class="attempt-score-big">${a.pct}%</div>
+          <div class="attempt-score-sub">PONTUAÇÃO</div>
+        </div>
+        <div class="attempt-chevron">▼</div>
+      </div>
+      <div class="attempt-body" id="atb-${a.id}">
+        ${renderAttemptBody(a)}
+      </div>
+    </div>`).join('');
+}
+
+function toggleAttempt(id) {
+  const card = document.getElementById(`atc-${id}`);
+  card.classList.toggle('expanded');
+}
+
+function renderAttemptBody(a) {
+  const wrongs = a.questions.filter(q=>
+    (q.type==='obj' && !q.ok && !q.skipped) ||
+    (q.type==='disc' && (q.status==='no'||q.status==='mid'))
+  );
+
+  const items = a.questions.map(q=>{
+    let cls='skip', badge='Pulou', badgeCls='skip';
+    if(q.type==='obj'){
+      if(q.skipped){cls='skip';badge='Pulou';badgeCls='skip';}
+      else if(q.ok){cls='rit-ok';badge='✔ Correto';badgeCls='ok';}
+      else{cls='rit-no';badge='✘ Errou';badgeCls='no';}
+    } else {
+      if(q.status==='ok'){cls='rit-ok';badge='✔ Ótimo/Bom';badgeCls='ok';}
+      else if(q.status==='mid'){cls='rit-mid';badge='⚠ Incompleto';badgeCls='mid';}
+      else if(q.status==='no'){cls='rit-no';badge='✘ Insuficiente';badgeCls='no';}
+      else{cls='skip';badge='Pulou';badgeCls='skip';}
+    }
+    const yourAns = q.type==='obj'
+      ? (q.yourAns ? `Sua resposta: ${q.yourAns}` : '')
+      : (q.yourAns ? `Sua resposta: "${q.yourAns.substring(0,120)}${q.yourAns.length>120?'…':''}"` : '');
+    const fb = q.feedback ? `<div class="ri-fb">${q.feedback.substring(0,300)}${q.feedback.length>300?'…':''}</div>` : '';
+    return `
+      <div class="review-item ${cls}">
+        <div class="ri-top">
+          <div class="ri-qtext">${String(q.id).padStart(2,'0')}. ${q.text}</div>
+          <span class="ri-badge ${badgeCls}">${badge}</span>
+        </div>
+        ${yourAns?`<div class="ri-your-ans">${yourAns}</div>`:''}
+        ${fb}
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="stats-row">
+      <div class="stat-pill"><div class="stat-num g">${a.objOk}/${a.objTotal}</div><div class="stat-lbl">Objetivas</div></div>
+      <div class="stat-pill"><div class="stat-num a">${a.discScore}/${a.discTotal}</div><div class="stat-lbl">Discursivas</div></div>
+      <div class="stat-pill"><div class="stat-num ${a.pct>=70?'g':a.pct>=50?'a':'r'}">${a.pct}%</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-pill"><div class="stat-num r">${wrongs.length}</div><div class="stat-lbl">Para revisar</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="review-section-title">Revisão por Questão</div>
+    <div class="review-items">${items}</div>
+    <div class="retry-area">
+      <button class="retry-btn" onclick="startFresh(); showView('sim')">↺ Refazer Completo</button>
+      ${wrongs.length?`<button class="retry-wrongs-btn" onclick="retryWrongs(${JSON.stringify(a.id)})">⚡ Revisar Erros (${wrongs.length})</button>`:''}
+    </div>`;
+}
+
+function startFresh() {
+  buildSim();
+}
+
+function retryWrongs(attemptId) {
+  const hist = loadHistory();
+  const attempt = hist.find(a=>a.id===attemptId);
+  if (!attempt) return;
+  const wrongIds = attempt.questions
+    .filter(q=>(q.type==='obj'&&!q.ok&&!q.skipped)||(q.type==='disc'&&(q.status==='no'||q.status==='mid')))
+    .map(q=>q.id);
+  const wrongQs = QUESTIONS.filter(q=>wrongIds.includes(q.id));
+  if (!wrongQs.length) return;
+  QUESTIONS_BACKUP = [...QUESTIONS];
+  QUESTIONS = wrongQs.map((q,i)=>({...q,id:i+1}));
+  buildSim();
+  showView('sim');
+}
+
+let QUESTIONS_BACKUP = null;
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+const ADMIN_SYSTEM = `Você é um gerador de código JavaScript para simulados de Ciências Sociais.
+
+O usuário vai te mandar questões em qualquer formato. Retorne SOMENTE o array JavaScript abaixo, sem nenhum texto antes ou depois, sem markdown:
+
+[
+  // questões aqui
+]
+
+Cada questão OBJETIVA:
+{
+  id: NUMBER,
+  type: 'obj',
+  author: 'AUTOR',
+  text: 'TEXTO',
+  options: ['A','B','C','D'],
+  correct: INDEX (0=A,1=B,2=C,3=D),
+  feedback: {
+    correct: 'Explicação rica de por que está certo.',
+    wrong: 'Explicação do erro e dica de estudo.'
+  }
+}
+
+Cada questão DISCURSIVA:
+{
+  id: NUMBER,
+  type: 'disc',
+  author: 'AUTOR',
+  text: 'TEXTO',
+  keywords: ['palavra1','palavra2',...],
+  gabarito: 'Gabarito completo e didático.'
+}
+
+REGRAS:
+- id começa em 1, sequencial
+- Se a alternativa correta estiver marcada (← correta, asterisco, etc.), use essa
+- Se não estiver marcada, use seu conhecimento de Ciências Sociais para inferir
+- keywords: 10-15 termos relevantes que uma boa resposta deveria conter
+- Retorne APENAS o array JSON/JS, nada mais`;
+
+let adminGeneratedCode = '';
+
+function adminGenerate() {
+  const input = document.getElementById('admin-input').value.trim();
+  if (!input) return;
+
+  const btn = document.getElementById('admin-gen-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin">⏳</span> Processando…';
+  setAdminStatus('Parseando questões…');
+  showAdminLoading();
+
+  setTimeout(() => {
+    try {
+      const qs = parseQuestions(input);
+      if (!qs.length) throw new Error('Nenhuma questão encontrada. Verifique o formato.');
+      const code = JSON.stringify(qs, null, 2);
+      adminGeneratedCode = code;
+      showAdminCode(code);
+    } catch(e) {
+      showAdminError('Erro ao parsear: ' + (e.message || e));
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<span>⚡</span> Processar';
+    hideAdminStatus();
+  }, 100);
+}
+
+/* ── PARSER: lê o texto das questões sem precisar de IA ── */
+function parseQuestions(raw) {
+  const blocks = raw.split(/(?=(?:🔥\s*)?\d+\.\s)/g).filter(b => b.trim());
+  const qs = [];
+
+  blocks.forEach((block, idx) => {
+    block = block.trim();
+    if (!block) return;
+
+    block = block.replace(/^🔥\s*/, '');
+    const numMatch = block.match(/^(\d+)\.\s*/);
+    if (!numMatch) return;
+    block = block.slice(numMatch[0].length);
+
+    let author = 'Geral';
+    const headerMatch = block.match(/^\(([^)]+)\)\s*/);
+    if (headerMatch) {
+      const header = headerMatch[1];
+      const authorMatch = header.match(/[–\-]\s*(.+)$/);
+      if (authorMatch) author = authorMatch[1].trim();
+      block = block.slice(headerMatch[0].length);
+    }
+
+    const optPattern = /^[A-D]\)\s*.+/m;
+    const isObj = optPattern.test(block);
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+
+    if (isObj) {
+      const optLines = lines.filter(l => /^[A-D]\)/.test(l));
+      const textLines = lines.filter(l => !/^[A-D]\)/.test(l));
+      const qtext = textLines.join(' ').trim();
+
+      let correct = 0;
+      const options = optLines.map((l, i) => {
+        const isCorrect = /←\s*correta|←\s*certa|\*\*.*\*\*|\(correta\)|\(certa\)/i.test(l);
+        if (isCorrect) correct = i;
+        return l.replace(/^[A-D]\)\s*/, '')
+                .replace(/\s*←\s*(correta|certa)/i, '')
+                .replace(/\*\*/g, '')
+                .replace(/\(correta\)/i, '')
+                .replace(/\(certa\)/i, '')
+                .trim();
+      });
+
+      while (options.length < 4) options.push(`Opção ${String.fromCharCode(65+options.length)}`);
+
+      qs.push({
+        id: qs.length + 1,
+        type: 'obj',
+        author,
+        text: qtext,
+        options: options.slice(0, 4),
+        correct,
+        feedback: {
+          correct: 'Correto! Revise o conceito relacionado para consolidar o aprendizado.',
+          wrong: 'Não é essa. Releia o material e tente identificar onde errou o raciocínio.'
+        }
+      });
+
+    } else {
+      const qtext = lines
+        .filter(l => !/^[\*\-•]/.test(l))
+        .join(' ').trim();
+
+      const bullets = lines.filter(l => /^[\*\-•]/.test(l)).map(l => l.replace(/^[\*\-•]\s*/, '').trim());
+
+      const fullText = bullets.length
+        ? qtext + (qtext.endsWith('?') || qtext.endsWith(':') ? '' : ':') + ' ' + bullets.join(', ') + '.'
+        : qtext;
+
+      qs.push({
+        id: qs.length + 1,
+        type: 'disc',
+        author,
+        text: fullText.trim(),
+        keywords: extractKeywords(fullText, author),
+        gabarito: `Resposta esperada para: "${fullText.substring(0, 80)}…" — elabore com base nos conceitos do autor indicado.`
+      });
+    }
+  });
+
+  return qs;
+}
+
+function extractKeywords(text, author) {
+  const byAuthor = {
+    'Weber':    ['weber','racionalização','burocracia','vocação','beruf','ética','protestantismo','capitalismo','ascetismo','espírito','prisão de ferro','dominação'],
+    'Marx':     ['marx','capitalismo','burguesia','proletariado','mais-valia','alienação','luta de classes','meios de produção','revolução','ideologia','classe','exploração'],
+    'Durkheim': ['durkheim','solidariedade','anomia','divisão do trabalho','fato social','coesão','integração','consciência coletiva','suicídio','orgânica','mecânica','norma'],
+    'Bauman':   ['bauman','modernidade líquida','liberdade','identidade','pertencimento','grupo','controle','segurança','incerteza','consumo','fluidez','autonomia'],
+    'Integração':['weber','marx','durkheim','bauman','capitalismo','sociedade','conflito','ordem','controle','indivíduo','modernidade','classe','norma','estrutura']
+  };
+  const base = byAuthor[author] || byAuthor['Integração'];
+  const fromText = text.toLowerCase().match(/\b[a-záàâãéêíóôõúüç]{5,}\b/g) || [];
+  const extra = [...new Set(fromText)].filter(w => !base.includes(w)).slice(0, 5);
+  return [...base.slice(0, 10), ...extra].slice(0, 15);
+}
+
+function showAdminLoading() {
+  document.getElementById('admin-out-body').innerHTML = `
+    <div class="admin-placeholder">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <div style="width:8px;height:8px;background:var(--purple);border-radius:50%;animation:blink 1s .0s infinite;"></div>
+        <div style="width:8px;height:8px;background:var(--purple);border-radius:50%;animation:blink 1s .2s infinite;"></div>
+        <div style="width:8px;height:8px;background:var(--purple);border-radius:50%;animation:blink 1s .4s infinite;"></div>
+      </div>
+      <p style="color:var(--purple)">Gerando código…</p>
+    </div>`;
+  document.getElementById('admin-copy-bar').style.display='none';
+}
+
+function showAdminCode(code) {
+  const count = (code.match(/type:/g)||[]).length;
+  document.getElementById('admin-out-body').innerHTML = `
+    <textarea class="code-out" id="admin-code-out" readonly>${escHtml(code)}</textarea>`;
+  document.getElementById('admin-copy-bar').style.display='flex';
+  document.getElementById('admin-q-count').textContent = `${count} questão(ões) gerada(s)`;
+}
+
+function showAdminError(msg) {
+  document.getElementById('admin-out-body').innerHTML = `
+    <div class="admin-placeholder">
+      <div class="icon">⚠</div>
+      <p style="color:var(--accent2)">${msg}</p>
+    </div>`;
+  document.getElementById('admin-copy-bar').style.display='none';
+}
+
+function setAdminStatus(txt) {
+  document.getElementById('admin-status').classList.add('show');
+  document.getElementById('admin-status-txt').textContent = txt;
+}
+function hideAdminStatus() {
+  document.getElementById('admin-status').classList.remove('show');
+}
+
+function adminCopy() {
+  const el = document.getElementById('admin-code-out');
+  if (!el) return;
+  navigator.clipboard.writeText(el.value).then(()=>{
+    const btn = document.getElementById('admin-copy-btn');
+    btn.textContent='✔ Copiado!'; btn.classList.add('done');
+    setTimeout(()=>{ btn.textContent='⊕ Copiar'; btn.classList.remove('done'); },2000);
+  });
+}
+
+function adminApply() {
+  if (!adminGeneratedCode) return;
+  try {
+    let code = adminGeneratedCode.trim();
+    code = code.replace(/^const\s+QUESTIONS\s*=\s*/,'').replace(/;?\s*$/,'');
+    const newQs = (new Function(`return ${code}`))();
+    if (!Array.isArray(newQs) || newQs.length===0) throw new Error('Array vazio');
+    QUESTIONS = newQs.map((q,i)=>({...q,id:i+1}));
+    buildSim();
+    showView('sim');
+    alert(`✔ ${QUESTIONS.length} questões aplicadas com sucesso!`);
+  } catch(e) {
+    alert('Erro ao aplicar as questões. Verifique se o código gerado é válido.\n\n'+e.message);
+  }
+}
+
+function adminClear() {
+  document.getElementById('admin-input').value='';
+  adminGeneratedCode='';
+  document.getElementById('admin-out-body').innerHTML=`
+    <div class="admin-placeholder" id="admin-placeholder">
+      <div class="icon">⌗</div>
+      <p>Cole as questões ao lado e clique<br><strong style="color:var(--purple)">Processar</strong> → <strong style="color:var(--accent)">Aplicar</strong><br><br>
+      <span style="color:var(--green);font-size:10px">✔ Sem IA · Sem API key · Instantâneo</span></p>
+    </div>`;
+  document.getElementById('admin-copy-bar').style.display='none';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('admin-input').addEventListener('keydown',e=>{
+    if(e.ctrlKey&&e.key==='Enter') adminGenerate();
+  });
+});
+
+buildSim();
+updateHistBadge();
+checkGate();
+</script>
+</body>
+</html>
